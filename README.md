@@ -2,6 +2,12 @@
 
 Describe a bug in plain English and an LLM agent finds the line, fixes it, then compiles and runs the program with g++. It is a plain tool-calling loop on the Groq API with a Streamlit UI.
 
+## Demo
+
+The agent fixing a bug in the sample calculator: it finds the line, replaces it, compiles and runs the program. The wait for the LLM is sped up 2x.
+
+![Screen recording of the agent fixing the multiply bug](docs/demo.gif)
+
 ## How it works
 
 1. Upload a `.cpp` file or load the sample. You can edit the code in the browser to add a bug.
