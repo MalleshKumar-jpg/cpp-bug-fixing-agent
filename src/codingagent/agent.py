@@ -25,7 +25,7 @@ Steps:
 Only change what is needed to fix the bug."""
 
 
-# ---------------- Compile and run the C++ files ----------------
+# Compile and run the C++ files
 def compile_and_run():
     workspace = tools_module.WORKSPACE
     cpp_files = [os.path.join(workspace, f) for f in os.listdir(workspace) if f.endswith(".cpp")]
@@ -42,7 +42,7 @@ def compile_and_run():
     return True, output
 
 
-# ---------------- One attempt: LLM + tools loop ----------------
+# One attempt: LLM + tools loop
 def run_attempt(messages, log=print):
     for step in range(1, MAX_STEPS + 1):
         log(f"\n--- Step {step}: asking the LLM ---")
@@ -84,7 +84,7 @@ def run_attempt(messages, log=print):
     log("[!] Step limit reached in this attempt.")
 
 
-# ---------------- Main agent with retries ----------------
+# Main agent with retries
 def solve_bug(bug):
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},

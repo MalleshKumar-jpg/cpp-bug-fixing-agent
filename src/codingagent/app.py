@@ -9,10 +9,10 @@ from codingagent.agent import MAX_RETRIES, SYSTEM_PROMPT, compile_and_run, run_a
 
 SAMPLE_FILE = os.path.join(os.path.dirname(__file__), "..", "..", "workspace", "calculator.cpp")
 
-st.set_page_config(page_title="Bug Fixing Agent", page_icon="🐞", layout="wide")
+st.set_page_config(page_title="Bug Fixing Agent", layout="wide")
 
 
-# ---------------- Session state ----------------
+# Session state
 def reset():
     st.session_state.stage = "input"     # input -> review -> done / failed
     st.session_state.attempt = 0
@@ -35,13 +35,13 @@ def file_path():
 def show_log(text):
     """Pretty-print one log line from the agent."""
     if text.startswith("[TOOL CALLED]"):
-        st.markdown(f"🔧 **Tool called:** `{text.split('] ')[1]}`")
+        st.markdown(f"**Tool called:** `{text.split('] ')[1]}`")
     elif text.startswith("[ARGS]"):
         st.caption(f"Arguments: {text[7:]}")
     elif text.startswith("[TOOL RESULT]"):
         st.code(text[14:], language="cpp")
     elif text.startswith("[LLM]"):
-        st.info(f"🤖 **LLM:** {text[6:]}")
+        st.info(f"**LLM:** {text[6:]}")
     elif "Step" in text:
         st.markdown("**" + text.strip(" -\n") + "**")
     else:
@@ -55,17 +55,17 @@ def show_diff():
         st.session_state.original.splitlines(), fixed.splitlines(),
         "before", "after", lineterm="",
     )
-    st.subheader("📝 Changes made")
+    st.subheader("Changes made")
     st.code("\n".join(diff) or "No changes", language="diff")
     left, right = st.columns(2)
     left.markdown("**Before**")
     left.code(st.session_state.original, language="cpp", line_numbers=True)
     right.markdown("**After**")
     right.code(fixed, language="cpp", line_numbers=True)
-    st.download_button("⬇️ Download fixed file", fixed, file_name=st.session_state.file_name)
+    st.download_button("Download fixed file", fixed, file_name=st.session_state.file_name)
 
 
-# ---------------- Run attempts until the code compiles (or retries run out) ----------------
+# Run attempts until the code compiles (or retries run out)
 def run_agent():
     tools_module.WORKSPACE = st.session_state.workspace
     while st.session_state.attempt < MAX_RETRIES:
@@ -78,7 +78,7 @@ def run_agent():
                 show_log(text)
 
             run_attempt(st.session_state.messages, log)
-            st.markdown("**⚙️ Compiling and running the program...**")
+            st.markdown("**Compiling and running the program...**")
             ok, output = compile_and_run()
             box.update(label=f"Attempt {n}: {'compiled OK' if ok else 'compile failed'}",
                        state="complete" if ok else "error", expanded=False)
@@ -92,9 +92,9 @@ def run_agent():
     st.session_state.stage = "failed"
 
 
-# ---------------- Sidebar ----------------
+# Sidebar
 with st.sidebar:
-    st.header("🐞 How it works")
+    st.header("How it works")
     st.markdown(f"""
 1. Upload a `.cpp` file (or load the sample)
 2. Describe the bug in plain English
@@ -108,19 +108,19 @@ with st.sidebar:
 Max **{MAX_RETRIES} attempts**, then the agent gives up.
 """)
     st.caption("LLM: Groq · openai/gpt-oss-120b · no LangGraph")
-    if st.button("🔄 Start over"):
+    if st.button("Start over"):
         reset()
         st.rerun()
 
 
-st.title("🐞 Bug Fixing Agent")
+st.title("Bug Fixing Agent")
 st.write("An LLM agent that fixes simple bugs in C++ code using three tools.")
 
 stage = st.session_state.stage
 
-# ---------------- Step 1 & 2: file + bug ----------------
+# Step 1 & 2: file + bug
 if stage == "input":
-    st.subheader("1️⃣ Choose a C++ file")
+    st.subheader("Step 1: Choose a C++ file")
     col1, col2 = st.columns([3, 1])
     uploaded = col1.file_uploader("Upload a .cpp file", type=["cpp"])
     if uploaded and st.session_state.get("uploaded_id") != uploaded.file_id:
@@ -129,7 +129,7 @@ if stage == "input":
         st.session_state.code = uploaded.getvalue().decode()
     col2.write("")
     col2.write("")
-    if col2.button("📄 Load sample file"):
+    if col2.button("Load sample file"):
         st.session_state.file_name = "calculator.cpp"
         with open(SAMPLE_FILE) as f:
             st.session_state.code = f.read()
@@ -137,10 +137,10 @@ if stage == "input":
     st.text_area(f"Code: {st.session_state.file_name} (you can edit it here to add a bug)",
                  key="code", height=400)
 
-    st.subheader("2️⃣ Describe the bug")
+    st.subheader("Step 2: Describe the bug")
     bug = st.text_input("Bug in plain English", placeholder="e.g. add(10, 5) returns 5 instead of 15")
 
-    if st.button("🚀 Fix the bug", type="primary", disabled=not (st.session_state.code and bug)):
+    if st.button("Fix the bug", type="primary", disabled=not (st.session_state.code and bug)):
         # Put only this file in the workspace
         for f in os.listdir(st.session_state.workspace):
             os.remove(os.path.join(st.session_state.workspace, f))
@@ -155,28 +155,28 @@ if stage == "input":
         run_agent()
         st.rerun()
 
-# ---------------- Results ----------------
+# Results
 else:
     st.markdown(f"**File:** `{st.session_state.file_name}`  \n**Bug:** {st.session_state.bug}")
 
-    st.subheader("🔍 Agent steps")
+    st.subheader("Agent steps")
     for h in st.session_state.history:
-        icon = "✅" if h["ok"] else "❌"
+        icon = "Passed:" if h["ok"] else "Failed:"
         with st.expander(f"{icon} Attempt {h['attempt']} of {MAX_RETRIES}", expanded=h is st.session_state.history[-1]):
             for text in h["entries"]:
                 show_log(text)
-            st.markdown("**⚙️ Compile and run result:**")
+            st.markdown("**Compile and run result:**")
             st.code(h["output"], language="text")
 
     if stage == "review":
         show_diff()
-        st.subheader("❓ Is the bug fixed?")
+        st.subheader("Is the bug fixed?")
         feedback = st.text_input("If not, what is still wrong?")
         c1, c2 = st.columns(2)
-        if c1.button("✅ Yes, it's fixed", type="primary"):
+        if c1.button("Yes, it's fixed", type="primary"):
             st.session_state.stage = "done"
             st.rerun()
-        if c2.button("❌ Not fixed, try again"):
+        if c2.button("Not fixed, try again"):
             if st.session_state.attempt >= MAX_RETRIES:
                 st.session_state.stage = "failed"
             else:
@@ -186,9 +186,9 @@ else:
             st.rerun()
 
     elif stage == "done":
-        st.success(f"🎉 Bug solved in {st.session_state.attempt} attempt(s)!")
+        st.success(f"Fixed in {st.session_state.attempt} attempt(s).")
         show_diff()
 
     elif stage == "failed":
-        st.error(f"😞 Sorry, I cannot solve this bug in {MAX_RETRIES} attempts.")
+        st.error(f"Could not fix the bug in {MAX_RETRIES} attempts.")
         show_diff()

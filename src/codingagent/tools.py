@@ -5,7 +5,7 @@ WORKSPACE = os.path.join(os.path.dirname(__file__), "..", "..", "workspace")
 WORKSPACE = os.path.abspath(WORKSPACE)
 
 
-# ---------------- Tool 1: search_files ----------------
+# Tool 1: search_files
 def search_files(keyword: str = "") -> str:
     """List .cpp/.h files in the workspace. If keyword is given, only files containing it."""
     found = []
@@ -23,7 +23,7 @@ def search_files(keyword: str = "") -> str:
     return "\n".join(found)
 
 
-# ---------------- Tool 2: search_in_file ----------------
+# Tool 2: search_in_file
 def search_in_file(path: str, keyword: str = "") -> str:
     """Return lines (with line numbers) of a file. If keyword is given, only matching lines."""
     full_path = os.path.join(WORKSPACE, path)
@@ -40,7 +40,7 @@ def search_in_file(path: str, keyword: str = "") -> str:
     return "\n".join(result)
 
 
-# ---------------- Tool 3: replace_line ----------------
+# Tool 3: replace_line
 def replace_line(path: str, line_number: int, new_line: str) -> str:
     """Replace one line of a file with a new line."""
     full_path = os.path.join(WORKSPACE, path)
@@ -57,7 +57,7 @@ def replace_line(path: str, line_number: int, new_line: str) -> str:
     return f"Replaced line {line_number}.\nOld: {old_line}\nNew: {new_line}"
 
 
-# ---------------- Tools schema ----------------
+# Tools schema
 tools = [
     {
         "type": "function",
